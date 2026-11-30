@@ -180,6 +180,9 @@ public partial class PackageItemViewModel : ObservableObject
     [RelayCommand]
     private void ToggleDetails() => IsDetailsExpanded = !IsDetailsExpanded;
 
+    public string BuildDiagnosticReport()
+        => UpgradeFailureMessages.FormatDiagnosticReport(Name, Id, Diagnostics);
+
     /// <summary>Applies the effects of a successful upgrade without waiting for a rescan.</summary>
     public void MarkUpgraded(string? newVersion)
     {
@@ -216,7 +219,7 @@ public partial class PackageItemViewModel : ObservableObject
                 break;
 
             case UpgradeState.Failed:
-                Diagnostics = progress.StatusMessage ?? string.Empty;
+                Diagnostics = UpgradeFailureMessages.SanitizeDiagnosticLog(progress.StatusMessage);
                 FailureMessage = UpgradeFailureMessages.Describe(progress.StatusMessage);
                 IsDetailsExpanded = false;
                 State = PackageRowState.Failed;

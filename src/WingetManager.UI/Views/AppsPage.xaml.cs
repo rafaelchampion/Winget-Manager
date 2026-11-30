@@ -134,4 +134,14 @@ public sealed partial class AppsPage : Page
             Clipboard.SetContent(dataPackage);
         }
     }
+
+    private void OnCopyRowDiagnosticsClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && element.DataContext is PackageItemViewModel package)
+        {
+            var dataPackage = new DataPackage();
+            dataPackage.SetText(package.BuildDiagnosticReport());
+            Clipboard.SetContent(dataPackage);
+        }
+    }
 }
