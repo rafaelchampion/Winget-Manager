@@ -161,4 +161,13 @@
   <data name="CacheTtlDescription.Text" xml:space="preserve">
     <value>Duration to keep scanned packages cached before requesting Winget again.</value>
   </data>
+  <data name="DiagnosticDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="CopyDiagnosticLog" xml:space="preserve">
+    <value>Copy Log</value>
+  </data>
+  <data name="DiagnosticCopied" xml:space="preserve">
+    <value>Diagnostic report copied</value>
+  </data>
 </root>
