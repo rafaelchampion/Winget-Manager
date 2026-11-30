@@ -28,9 +28,12 @@ Windows 10/11 desktop environments, leveraging WinUI 3 (Windows App SDK 2.5) and
 - **Tone & Voice**: Helpful, reassuring, non-intimidating, and swift. Never show raw terminal dumps or error codes unless the user expands the diagnostic drawer.
 
 ## Evidence on Hand
-- Working WinUI 3 application with complete Clean Architecture (.NET 10, MVVM, Domain, Application, Infrastructure).
-- Existing functional services for scanning, queue execution, search, version pins, exclusions, and elevation helper.
-- Hardened winget CLI execution pipeline with non-interactive flags, process-tree termination on timeout/cancel, typed exit code parsing, and parameter sanitization (closed #1, 42 tests passing).
+- Working WinUI 3 application with complete Clean Architecture (.NET 10, MVVM, Domain, Application, Infrastructure, Elevated helper).
+- Hardened winget CLI execution pipeline with non-interactive flags, process-tree termination on timeout/cancel, typed exit code parsing, and parameter sanitization (`#1`).
+- Consumer Velvet Fluent 2 UX overhaul with Hero Health Card, segmented filter pills, duplicate install detection, and `RemoveOlderVersionsUseCase` (`#4`, `#5`).
+- Least-privilege Named Pipe IPC security (`PipeSecurity` user-scoped ACL, 256-bit cryptographic token, command allowlist, `ArgumentList` execution) verified by STRIDE gate (`#2`).
+- Collapsible Diagnostic Drawer with sanitized reports and 1-click Copy Log (`#3`).
+- Portable self-contained `win-x64` v1.0.0 release with 156/156 automated tests passing.
 
 ## Product Principles
 1. **Zero-Intimidation Simplicity**: The primary action (keeping apps updated) should always be one click away with crystal-clear plain-language feedback.

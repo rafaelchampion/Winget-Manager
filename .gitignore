@@ -1,6 +1,10 @@
 ## Build and output
 [Bb]in/
 [Oo]bj/
+publish/
+artifacts/
+TestResults/
+*.trx
 [Ll]og/
 [Ll]ogs/
 *.user

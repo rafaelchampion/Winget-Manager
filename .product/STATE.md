@@ -1,6 +1,6 @@
 # Product state: Winget-Manager
 
-_Last updated: 2026-10-07_
+_Last updated: 2026-11-30_
 
 ## Vision
 Winget-Manager transforms the underlying power of the Windows Package Manager (winget) into a delightful, consumer-grade "App Store & Maintenance Hub" for Windows 11.
@@ -24,14 +24,14 @@ For Windows consumers who need an effortless way to keep PC software updated, Wi
 - **Unit economics (confidence: high)**: Local client execution; zero recurring infrastructure costs.
 
 ## Current phase and "shippable" target
-- **Shippable Target (v1.0)**: Winget-Manager v1.0 certified on Microsoft Store (and mirrored on GitHub Releases), allowing any Windows 10/11 user to scan, batch-update, search/install packages, and manage pins/exclusions with seamless on-demand UAC handling.
-- **Active phase**: Phase 1 — Core Update Engine & IPC Hardening. Progress: Issue #1 closed; proceeding to Issue #2 (Named Pipe IPC security). (Validation gate: successful 5+ app batch upgrade without UI hang or crash).
+- **Shippable Target (v1.0)**: Winget-Manager v1.0.0 shipped on GitHub Releases (`Winget-Manager-v1.0.0-win-x64.zip` + `SHA256SUMS.txt`), allowing any Windows 10/11 user to scan, batch-update, search/install packages, clean duplicate installs, inspect sanitized diagnostic logs, and manage pins/exclusions with hardened Named Pipe UAC elevation.
+- **Active phase**: v1.0.0 Shipped (Phase 1 complete: #1, #2, #3, #4, #5, #6 closed; 156/156 tests passing). Next: v1.1 Discovery/Store polish.
 
 ## Roadmap
 Full gated roadmap documented in [.product/ROADMAP.md](file:///d:/Arquivos/Documentos/Projetos/Winget-Manager/.product/ROADMAP.md).
-- Phase 1: Core Update Engine & IPC Hardening (Active)
-- Phase 2: Discovery, Pins & Settings Completion
-- Phase 3: Store Packaging, Compliance & Distribution (v1.0 Release)
+- Phase 1: Core Update Engine, Consumer Velvet UX, IPC Hardening & Diagnostics (Complete — v1.0.0)
+- Phase 2 (v1.1): Discovery, Pins & Settings Completion
+- Phase 3 (v1.2): Store Packaging, WACK Compliance & Store Submission
 
 ## Non-goals
 - Multi-package manager support (Scoop, Chocolatey).
