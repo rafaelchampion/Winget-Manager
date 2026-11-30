@@ -22,6 +22,7 @@
             <converters:ThemeToIndexConverter x:Key="ThemeToIndexConverter" />
             <converters:FilterToCheckedConverter x:Key="FilterToCheckedConverter" />
             <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+            <converters:BoolToChevronConverter x:Key="BoolToChevronConverter" />
 
             <!-- Typography & Component styles -->
             <Style x:Key="BodySubtleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">

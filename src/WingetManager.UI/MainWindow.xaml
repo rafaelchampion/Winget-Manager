@@ -42,6 +42,7 @@
             SelectionChanged="NavView_SelectionChanged">
             <NavigationView.MenuItems>
                 <NavigationViewItem
+                    x:Uid="NavApps"
                     Content="Apps"
                     IsSelected="True"
                     Tag="apps">
@@ -49,7 +50,7 @@
                         <FontIcon Glyph="&#xE71D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Discover" Tag="discover">
+                <NavigationViewItem x:Uid="NavDiscover" Content="Discover" Tag="discover">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE721;" />
                     </NavigationViewItem.Icon>
@@ -58,7 +59,7 @@
             <Frame x:Name="NavFrame" />
         </NavigationView>
 
-        <!-- Docked Activity & Queue Bottom Bar -->
+        <!-- Docked Activity & Queue Bottom Tray (Single Progress Surface, collapsed by default) -->
         <Border Grid.Row="2"
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -74,11 +75,11 @@
                         Visibility="{x:Bind QueueViewModel.PanelDrawerVisibility, Mode=OneWay}">
                     <Grid Padding="20,12,20,12" RowDefinitions="Auto,*">
                         <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock Text="Active Upgrades" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock x:Uid="ActiveUpgrades" Text="Active Upgrades" FontWeight="SemiBold" FontSize="13" />
                             <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
-                                <Button Content="Clear Finished" FontSize="11" Padding="8,4,8,4"
+                                <Button x:Uid="ClearCompleted" Content="Clear Finished" FontSize="11" Padding="8,4,8,4"
                                         Command="{x:Bind QueueViewModel.ClearCompletedCommand}" />
-                                <Button Content="Cancel All" FontSize="11" Padding="8,4,8,4"
+                                <Button x:Uid="CancelAll" Content="Cancel All" FontSize="11" Padding="8,4,8,4"
                                         Command="{x:Bind QueueViewModel.CancelAllCommand}" 
                                         IsEnabled="{x:Bind QueueViewModel.HasActiveJobs, Mode=OneWay}" />
                             </StackPanel>
@@ -108,7 +109,7 @@
                                             </StackPanel>
 
                                             <!-- Cancel button -->
-                                            <Button Grid.Column="1" Content="Cancel" FontSize="11" Padding="8,3,8,3"
+                                            <Button Grid.Column="1" x:Uid="Cancel" Content="Cancel" FontSize="11" Padding="8,3,8,3"
                                                     Margin="12,0,0,0" VerticalAlignment="Center"
                                                     Visibility="{x:Bind CancelVisibility, Mode=OneWay}"
                                                     Click="OnCancelQueueItemClicked" />
@@ -129,8 +130,10 @@
                     </Grid>
                 </Border>
 
-                <!-- Collapsed Dock Bar -->
-                <Grid Grid.Row="1" Height="44" Padding="20,0,20,0">
+                <!-- Collapsed Dock Bar (Click anywhere to expand/collapse) -->
+                <Grid Grid.Row="1" Height="44" Padding="20,0,20,0"
+                      Background="Transparent"
+                      Tapped="OnTrayTapped">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -148,17 +151,18 @@
 
                     <!-- Right Controls -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button Content="Cancel All" FontSize="12" Padding="10,4,10,4"
+                        <Button x:Uid="CancelAll" Content="Cancel All" FontSize="12" Padding="10,4,10,4"
                                 Command="{x:Bind QueueViewModel.CancelAllCommand}"
                                 Visibility="{x:Bind QueueViewModel.ActiveJobsVisibility, Mode=OneWay}" />
-                        <Button Content="Clear" FontSize="12" Padding="10,4,10,4"
+                        <Button x:Uid="ClearCompleted" Content="Clear" FontSize="12" Padding="10,4,10,4"
                                 Command="{x:Bind QueueViewModel.ClearCompletedCommand}"
                                 Visibility="{x:Bind QueueViewModel.IdleJobsVisibility, Mode=OneWay}" />
                         
-                        <!-- Toggle Drawer Button -->
+                        <!-- Toggle Drawer Button with dynamic Chevron -->
                         <Button Command="{x:Bind QueueViewModel.TogglePanelCommand}" Padding="8,5,8,5"
                                 ToolTipService.ToolTip="Toggle Activity Details">
-                            <FontIcon Glyph="&#xE70E;" FontSize="11" />
+                            <FontIcon Glyph="{x:Bind QueueViewModel.ChevronGlyph, Mode=OneWay}" 
+                                      FontSize="11" />
                         </Button>
                     </StackPanel>
                 </Grid>

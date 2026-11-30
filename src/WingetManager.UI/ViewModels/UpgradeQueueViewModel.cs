@@ -4,12 +4,19 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using WingetManager.Domain.Entities;
+using WingetManager.UI.Services;
 
 namespace WingetManager.UI.ViewModels;
 
 public partial class UpgradeQueueViewModel : ObservableObject
 {
+    private readonly ILocalizationService? _localizationService;
     private DispatcherQueue? _dispatcherQueue;
+
+    public UpgradeQueueViewModel(ILocalizationService? localizationService = null)
+    {
+        _localizationService = localizationService;
+    }
 
     [ObservableProperty]
     private ObservableCollection<UpgradeProgressItemViewModel> _items = [];
@@ -30,7 +37,10 @@ public partial class UpgradeQueueViewModel : ObservableObject
     private bool _hasItems;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChevronGlyph))]
     private bool _isPanelExpanded;
+
+    public string ChevronGlyph => IsPanelExpanded ? "\uE70D" : "\uE70E";
 
     [ObservableProperty]
     private Visibility _queueBarVisibility = Visibility.Collapsed;
@@ -151,6 +161,7 @@ public partial class UpgradeQueueViewModel : ObservableObject
     {
         IsPanelExpanded = !IsPanelExpanded;
         PanelDrawerVisibility = IsPanelExpanded ? Visibility.Visible : Visibility.Collapsed;
+        UpdateSummary();
     }
 
     [RelayCommand]
@@ -248,24 +259,34 @@ public partial class UpgradeQueueViewModel : ObservableObject
         int total = Items.Count;
         if (HasActiveJobs)
         {
-            int finished = CompletedCount + FailedCount;
+            int currentStep = CompletedCount + FailedCount + 1;
+            string key = IsPanelExpanded ? "UpdatingTraySummaryExpanded" : "UpdatingTraySummary";
+            SummaryStatusText = _localizationService != null
+                ? _localizationService.GetString(key, currentStep, total)
+                : $"Updating {currentStep} of {total} · {(IsPanelExpanded ? "click to collapse" : "click to expand")}";
+
             double sum = Items.Sum(i => i.ProgressPercentage);
             OverallPercentage = total > 0 ? sum / total : 0;
-            SummaryStatusText = $"Updating {finished + 1} of {total} · {Math.Round(OverallPercentage)}%";
         }
         else if (FailedCount > 0)
         {
-            SummaryStatusText = $"{FailedCount} update(s) failed";
+            SummaryStatusText = _localizationService != null
+                ? _localizationService.GetString("UpdatesFailedSummary", FailedCount)
+                : $"{FailedCount} update(s) failed";
             OverallPercentage = 100;
         }
         else if (CompletedCount > 0)
         {
-            SummaryStatusText = $"{CompletedCount} update(s) completed";
+            SummaryStatusText = _localizationService != null
+                ? _localizationService.GetString("UpdatesCompletedSummary", CompletedCount)
+                : $"{CompletedCount} update(s) completed";
             OverallPercentage = 100;
         }
         else
         {
-            SummaryStatusText = "No active updates";
+            SummaryStatusText = _localizationService != null
+                ? _localizationService.GetString("NoActiveUpdates")
+                : "No active updates";
             OverallPercentage = 0;
         }
     }

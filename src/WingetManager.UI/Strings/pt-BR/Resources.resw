@@ -41,32 +41,119 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AppTitle.Text" xml:space="preserve">
+  <data name="AppTitle" xml:space="preserve">
     <value>Gerenciador Winget</value>
   </data>
-  <data name="NavDashboard.Content" xml:space="preserve">
-    <value>Painel</value>
+  <data name="NavApps.Content" xml:space="preserve">
+    <value>Aplicativos</value>
   </data>
-  <data name="NavAllPackages.Content" xml:space="preserve">
-    <value>Todos os Pacotes</value>
-  </data>
-  <data name="NavUpgradeQueue.Content" xml:space="preserve">
-    <value>Fila de Atualizações</value>
-  </data>
-  <data name="NavSearch.Content" xml:space="preserve">
-    <value>Pesquisar e Instalar</value>
+  <data name="NavDiscover.Content" xml:space="preserve">
+    <value>Descobrir</value>
   </data>
   <data name="NavSettings.Content" xml:space="preserve">
     <value>Configurações</value>
   </data>
-  <data name="DashboardTitle.Text" xml:space="preserve">
+  <data name="FilterUpdates" xml:space="preserve">
+    <value>Atualizações</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="FilterProtected" xml:space="preserve">
+    <value>Protegidos</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Pesquisar aplicativos instalados...</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Verificar atualizações</value>
+  </data>
+  <data name="CheckingUpdates" xml:space="preserve">
+    <value>Verificando atualizações...</value>
+  </data>
+  <data name="UpdateAll" xml:space="preserve">
+    <value>Atualizar todos ({0})</value>
+  </data>
+  <data name="AllUpToDate" xml:space="preserve">
+    <value>Todos os {0} aplicativos estão atualizados</value>
+  </data>
+  <data name="AllUpToDateSubtitle" xml:space="preserve">
+    <value>Verificado {0} · Nenhuma atualização pendente</value>
+  </data>
+  <data name="NoAppsFound" xml:space="preserve">
+    <value>Nenhum aplicativo encontrado</value>
+  </data>
+  <data name="NoAppsFoundSubtitle" xml:space="preserve">
+    <value>Nenhum aplicativo instalado corresponde à sua pesquisa ou filtro.</value>
+  </data>
+  <data name="UpdatingTraySummary" xml:space="preserve">
+    <value>Atualizando {0} de {1} · clique para expandir</value>
+  </data>
+  <data name="UpdatingTraySummaryExpanded" xml:space="preserve">
+    <value>Atualizando {0} de {1} · clique para recolher</value>
+  </data>
+  <data name="UpdatesCompletedSummary" xml:space="preserve">
+    <value>{0} atualização(ões) concluída(s)</value>
+  </data>
+  <data name="UpdatesFailedSummary" xml:space="preserve">
+    <value>{0} atualização(ões) falharam</value>
+  </data>
+  <data name="NoActiveUpdates" xml:space="preserve">
+    <value>Nenhuma atualização ativa</value>
+  </data>
+  <data name="SelectedCountBar" xml:space="preserve">
+    <value>{0} selecionados</value>
+  </data>
+  <data name="UpdateSelected" xml:space="preserve">
+    <value>Atualizar selecionados</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Limpar</value>
+  </data>
+  <data name="SortLabel" xml:space="preserve">
+    <value>Ordenar por</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Nome</value>
+  </data>
+  <data name="SortByVersion" xml:space="preserve">
+    <value>Versão</value>
+  </data>
+  <data name="SortBySource" xml:space="preserve">
+    <value>Origem</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Agrupar</value>
+  </data>
+  <data name="GroupNone" xml:space="preserve">
+    <value>Nenhum</value>
+  </data>
+  <data name="GroupStatus" xml:space="preserve">
+    <value>Por Status</value>
+  </data>
+  <data name="GroupUpdates" xml:space="preserve">
     <value>Atualizações Disponíveis</value>
   </data>
-  <data name="UpgradeSelectedBtn.Content" xml:space="preserve">
-    <value>Atualizar Selecionados</value>
+  <data name="GroupUpToDate" xml:space="preserve">
+    <value>Atualizados</value>
   </data>
-  <data name="ScanBtn.Content" xml:space="preserve">
-    <value>Verificar Atualizações</value>
+  <data name="GroupProtected" xml:space="preserve">
+    <value>Protegidos</value>
+  </data>
+  <data name="ActiveUpgrades" xml:space="preserve">
+    <value>Atualizações Ativas</value>
+  </data>
+  <data name="CancelAll" xml:space="preserve">
+    <value>Cancelar Tudo</value>
+  </data>
+  <data name="ClearCompleted" xml:space="preserve">
+    <value>Limpar Concluídos</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dispensar</value>
   </data>
   <data name="CacheTtlTitle.Text" xml:space="preserve">
     <value>Expiração do Cache (minutos)</value>

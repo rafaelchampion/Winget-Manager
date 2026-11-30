@@ -143,8 +143,10 @@ public sealed class PackageCacheService : IPackageCacheService
 
             if (!string.IsNullOrWhiteSpace(newVersion))
             {
-                var existingInstalled = _cacheData.InstalledPackages.FirstOrDefault(p =>
-                    string.Equals(p.Id, packageId, StringComparison.OrdinalIgnoreCase));
+                var existingInstalled = _cacheData.InstalledPackages
+                    .Where(p => string.Equals(p.Id, packageId, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(p => p.InstalledVersion, WingetManager.Application.Display.VersionComparer.Instance)
+                    .FirstOrDefault();
 
                 if (existingInstalled != null)
                 {
