@@ -208,6 +208,20 @@ public class NullToVisibilityConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotImplementedException();
 }
 
+public class BoolToChevronConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, string language)
+    {
+        if (value is bool b && b)
+        {
+            return "\uE70D"; // ChevronDown
+        }
+        return "\uE70E"; // ChevronUp
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotImplementedException();
+}
+
 public class FilterToPillBackgroundConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
@@ -248,5 +262,3 @@ public class FilterToPillFontWeightConverter : IValueConverter
 
     public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotImplementedException();
 }
-
-

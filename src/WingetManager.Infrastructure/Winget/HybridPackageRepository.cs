@@ -80,4 +80,17 @@ public sealed class HybridPackageRepository(
             return await cliRepository.InstallPackageAsync(packageId, version, progress, ct);
         }
     }
+
+    public async Task<PackageUpgradeResult> UninstallPackageAsync(string packageId, string version, CancellationToken ct = default)
+    {
+        try
+        {
+            return await comRepository.UninstallPackageAsync(packageId, version, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "WinGet COM API unavailable for UninstallPackageAsync. Falling back to CLI.");
+            return await cliRepository.UninstallPackageAsync(packageId, version, ct);
+        }
+    }
 }

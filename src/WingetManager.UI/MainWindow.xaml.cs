@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using WingetManager.UI.ViewModels;
 using WingetManager.UI.Views;
 
@@ -75,5 +76,20 @@ public sealed partial class MainWindow : Window
         {
             QueueViewModel.DismissItemCommand.Execute(item);
         }
+    }
+
+    private void OnTrayTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        // Don't toggle if user clicked an explicit button
+        if (e.OriginalSource is DependencyObject dep)
+        {
+            var parent = dep;
+            while (parent != null && parent != sender)
+            {
+                if (parent is ButtonBase) return;
+                parent = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(parent);
+            }
+        }
+        QueueViewModel.TogglePanelCommand.Execute(null);
     }
 }

@@ -8,6 +8,12 @@ public sealed record Package
     public string? AvailableVersion { get; init; }
     public string? Source { get; init; }
 
+    /// <summary>
+    /// Older copies of the same package that are also installed (winget lists one row per copy).
+    /// Empty for the normal single-install case.
+    /// </summary>
+    public IReadOnlyList<string> OtherInstalledVersions { get; init; } = [];
+
     public bool HasUpdate => !string.IsNullOrWhiteSpace(AvailableVersion) 
                              && !string.Equals(AvailableVersion, InstalledVersion, StringComparison.OrdinalIgnoreCase);
 }

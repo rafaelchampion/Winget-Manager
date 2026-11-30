@@ -173,6 +173,34 @@ public class WingetCliRepository(ILogger<WingetCliRepository> logger) : IPackage
         }
     }
 
+    public virtual async Task<PackageUpgradeResult> UninstallPackageAsync(
+        string packageId,
+        string version,
+        CancellationToken ct = default)
+    {
+        var cleanId = WingetCliParser.SanitizePackageId(packageId);
+        var cleanVersion = WingetCliParser.SanitizeSearchQuery(version);
+        if (string.IsNullOrWhiteSpace(cleanId) || string.IsNullOrWhiteSpace(cleanVersion))
+        {
+            return new PackageUpgradeResult(packageId, false, "Invalid package ID or version.");
+        }
+
+        logger.LogInformation("Executing 'winget uninstall --id {PackageId} --version {Version}'...", cleanId, cleanVersion);
+        var args = $"uninstall --id \"{cleanId}\" --version \"{cleanVersion}\" --exact --accept-source-agreements --disable-interactivity";
+
+        try
+        {
+            var (exitCode, stdout, stderr) = await RunWingetProcessAsync(args, timeout: DefaultInstallTimeout, ct: ct);
+            var (success, error) = WingetCliParser.InterpretExitCode(exitCode, stdout, stderr);
+            return new PackageUpgradeResult(cleanId, success, error, OldVersion: cleanVersion);
+        }
+        catch (TimeoutException tex)
+        {
+            logger.LogError(tex, "Timeout uninstalling package {PackageId} {Version}", cleanId, cleanVersion);
+            return new PackageUpgradeResult(cleanId, false, tex.Message, OldVersion: cleanVersion);
+        }
+    }
+
     private static async Task<(int ExitCode, string StdOut, string StdErr)> RunWingetProcessAsync(
         string arguments, 
         Action<string>? onStdOutLine = null, 

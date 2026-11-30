@@ -45,4 +45,10 @@ public class WingetComRepository(ILogger<WingetComRepository> logger) : IPackage
         logger.LogDebug("Attempting to install package via WinGet COM API...");
         throw new NotSupportedException("WinGet COM API is unavailable or requires in-proc catalog registration. Using CLI fallback.");
     }
+
+    public Task<PackageUpgradeResult> UninstallPackageAsync(string packageId, string version, CancellationToken ct = default)
+    {
+        logger.LogDebug("Attempting to uninstall package via WinGet COM API...");
+        throw new NotSupportedException("WinGet COM API is unavailable or requires in-proc catalog registration. Using CLI fallback.");
+    }
 }

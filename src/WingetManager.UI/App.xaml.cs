@@ -46,6 +46,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddSingleton<IPackageRepository, HybridPackageRepository>();
         services.AddSingleton<WingetManager.Application.Services.IPackageCacheService, WingetManager.Application.Services.PackageCacheService>();
         services.AddSingleton<IElevationService, ProcessElevationService>();
+        services.AddSingleton<WingetManager.UI.Services.IAppIconService, WingetManager.UI.Services.AppIconService>();
+        services.AddSingleton<WingetManager.UI.Services.ILocalizationService, WingetManager.UI.Services.LocalizationService>();
 
         // Use cases
         services.AddTransient<ScanForUpgradesUseCase>();
@@ -53,6 +55,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.AddTransient<ManageExclusionsUseCase>();
         services.AddTransient<ManageVersionPinsUseCase>();
         services.AddTransient<SearchAndInstallUseCase>();
+        services.AddTransient<RemoveOlderVersionsUseCase>();
 
         // ViewModels (Singletons preserve state, search filters, and cache across navigation)
         services.AddSingleton<UpgradeQueueViewModel>();
