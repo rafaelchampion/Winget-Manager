@@ -3,9 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
+using WingetManager.Application.Display;
 using WingetManager.Application.Services;
 using WingetManager.Application.UseCases;
 using WingetManager.Domain.Entities;
+using WingetManager.UI.Services;
 
 namespace WingetManager.UI.ViewModels;
 
@@ -17,6 +19,9 @@ public partial class AppsViewModel : ObservableObject
     private readonly ManageExclusionsUseCase _exclusionsUseCase;
     private readonly ManageVersionPinsUseCase _pinsUseCase;
     private readonly UpgradeQueueViewModel _queueViewModel;
+    private readonly IAppIconService _iconService;
+    private readonly RemoveOlderVersionsUseCase _removeOlderUseCase;
+    private readonly ILocalizationService _localizationService;
     private readonly ILogger<AppsViewModel> _logger;
 
     public UpgradeQueueViewModel QueueViewModel => _queueViewModel;
@@ -31,9 +36,33 @@ public partial class AppsViewModel : ObservableObject
     private string _searchFilter = string.Empty;
 
     [ObservableProperty]
-    private string _selectedFilter = "All"; // "All", "Updates", "Protected"
+    private string _selectedFilter = "Updates"; // "Updates" is default landing tab, "All", "Protected"
 
     [ObservableProperty]
+    private string _sortBy = "Name"; // "Name", "Version", "Source"
+
+    [ObservableProperty]
+    private string _groupBy = "None"; // "None", "Status"
+
+    [ObservableProperty]
+    private bool _showAllUpToDateEmptyState;
+
+    [ObservableProperty]
+    private bool _showNoResultsEmptyState;
+
+    [ObservableProperty]
+    private string _allUpToDateTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _allUpToDateSubtitle = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedCountText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private bool _isScanning;
 
     [ObservableProperty]
@@ -46,9 +75,15 @@ public partial class AppsViewModel : ObservableObject
     private string _lastScannedText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private int _totalAppsCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private int _updatesAvailableCount;
 
     [ObservableProperty]
@@ -61,7 +96,16 @@ public partial class AppsViewModel : ObservableObject
     private bool _hasSelectedPackages;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private bool _hasUpdates;
+
+    public bool ShowHeroScanning => IsScanning;
+    public bool ShowHeroUpdatesAvailable => !IsScanning && HasUpdates && UpdatesAvailableCount > 0;
+    public bool ShowHeroUpToDate => !IsScanning && (!HasUpdates || UpdatesAvailableCount == 0);
+
+
 
     [ObservableProperty]
     private string _infoBarTitle = string.Empty;
@@ -72,6 +116,26 @@ public partial class AppsViewModel : ObservableObject
     [ObservableProperty]
     private bool _isInfoBarOpen;
 
+    // Localized string getters for UI binding
+    public string FilterUpdatesText => _localizationService.GetString("FilterUpdates");
+    public string FilterAllText => _localizationService.GetString("FilterAll");
+    public string FilterProtectedText => _localizationService.GetString("FilterProtected");
+    public string SortLabelText => _localizationService.GetString("SortLabel");
+    public string SortByNameText => _localizationService.GetString("SortByName");
+    public string SortByVersionText => _localizationService.GetString("SortByVersion");
+    public string SortBySourceText => _localizationService.GetString("SortBySource");
+    public string GroupLabelText => _localizationService.GetString("GroupLabel");
+    public string GroupNoneText => _localizationService.GetString("GroupNone");
+    public string GroupStatusText => _localizationService.GetString("GroupStatus");
+    public string GroupUpdatesText => _localizationService.GetString("GroupUpdates");
+    public string GroupUpToDateText => _localizationService.GetString("GroupUpToDate");
+    public string GroupProtectedText => _localizationService.GetString("GroupProtected");
+    public string UpdateSelectedButtonText => _localizationService.GetString("UpdateSelected");
+    public string ClearSelectionButtonText => _localizationService.GetString("ClearSelection");
+    public string CheckUpdatesButtonText => _localizationService.GetString("CheckUpdates");
+    public string NoAppsFoundTitle => _localizationService.GetString("NoAppsFound");
+    public string NoAppsFoundSubtitle => _localizationService.GetString("NoAppsFoundSubtitle");
+
     public AppsViewModel(
         IPackageCacheService cacheService,
         ScanForUpgradesUseCase scanUseCase,
@@ -79,14 +143,20 @@ public partial class AppsViewModel : ObservableObject
         ManageExclusionsUseCase exclusionsUseCase,
         ManageVersionPinsUseCase pinsUseCase,
         UpgradeQueueViewModel queueViewModel,
+        IAppIconService iconService,
+        RemoveOlderVersionsUseCase removeOlderUseCase,
+        ILocalizationService localizationService,
         ILogger<AppsViewModel> logger)
     {
+        _removeOlderUseCase = removeOlderUseCase;
         _cacheService = cacheService;
         _scanUseCase = scanUseCase;
         _upgradeUseCase = upgradeUseCase;
         _exclusionsUseCase = exclusionsUseCase;
         _pinsUseCase = pinsUseCase;
         _queueViewModel = queueViewModel;
+        _iconService = iconService;
+        _localizationService = localizationService;
         _logger = logger;
 
         _queueViewModel.ProgressReported += OnUpgradeProgressReported;
@@ -139,21 +209,14 @@ public partial class AppsViewModel : ObservableObject
             var pinnedSet = new HashSet<string>(pins.Select(p => p.PackageId), StringComparer.OrdinalIgnoreCase);
             var excludedSet = new HashSet<string>(exclusions, StringComparer.OrdinalIgnoreCase);
 
-            var upgradesDict = snapshot.UpgradablePackages.ToDictionary(
-                p => p.Id, 
-                p => p.AvailableVersion, 
-                StringComparer.OrdinalIgnoreCase);
+            var merged = PackageDeduplicator.MergeByPackageId(snapshot.InstalledPackages, snapshot.UpgradablePackages);
 
             var viewModels = new List<PackageItemViewModel>();
-            foreach (var pkg in snapshot.InstalledPackages)
+            foreach (var pkg in merged)
             {
                 var packageToUse = pkg;
-                if (upgradesDict.TryGetValue(pkg.Id, out var availVer) && !string.IsNullOrWhiteSpace(availVer))
-                {
-                    packageToUse = pkg with { AvailableVersion = availVer };
-                }
 
-                var vm = new PackageItemViewModel(packageToUse)
+                var vm = new PackageItemViewModel(packageToUse, iconService: _iconService)
                 {
                     IsPinned = pinnedSet.Contains(pkg.Id),
                     IsExcluded = excludedSet.Contains(pkg.Id)
@@ -195,7 +258,7 @@ public partial class AppsViewModel : ObservableObject
         RunOnUIThread(() =>
         {
             IsScanning = true;
-            StatusMessage = "Checking for updates...";
+            StatusMessage = _localizationService.GetString("CheckingUpdates");
             IsInfoBarOpen = false;
         });
 
@@ -215,25 +278,18 @@ public partial class AppsViewModel : ObservableObject
             var pinnedSet = new HashSet<string>(pins.Select(p => p.PackageId), StringComparer.OrdinalIgnoreCase);
             var excludedSet = new HashSet<string>(exclusions, StringComparer.OrdinalIgnoreCase);
 
-            var upgradesDict = upgrades.ToDictionary(
-                p => p.Id, 
-                p => p.AvailableVersion, 
-                StringComparer.OrdinalIgnoreCase);
+            var merged = PackageDeduplicator.MergeByPackageId(installed, upgrades);
 
             var newVms = new List<PackageItemViewModel>();
-            foreach (var pkg in installed)
+            foreach (var pkg in merged)
             {
                 var packageToUse = pkg;
-                if (upgradesDict.TryGetValue(pkg.Id, out var availVer) && !string.IsNullOrWhiteSpace(availVer))
-                {
-                    packageToUse = pkg with { AvailableVersion = availVer };
-                }
 
                 // Preserve any existing selection state if package was already listed
                 var existing = _allPackages.FirstOrDefault(p => string.Equals(p.Id, pkg.Id, StringComparison.OrdinalIgnoreCase));
                 bool isSelected = existing?.IsSelected ?? false;
 
-                var vm = new PackageItemViewModel(packageToUse, isSelected)
+                var vm = new PackageItemViewModel(packageToUse, isSelected, _iconService)
                 {
                     IsPinned = pinnedSet.Contains(pkg.Id),
                     IsExcluded = excludedSet.Contains(pkg.Id)
@@ -258,7 +314,7 @@ public partial class AppsViewModel : ObservableObject
                 UpdateLastScannedText(_cacheService.UpgradesScannedAt ?? DateTimeOffset.UtcNow);
                 StatusMessage = UpdatesAvailableCount > 0 
                     ? $"{UpdatesAvailableCount} update(s) available" 
-                    : "All apps are up to date";
+                    : _localizationService.GetString("AllUpToDate", TotalAppsCount);
             });
         }
         catch (Exception ex)
@@ -281,13 +337,18 @@ public partial class AppsViewModel : ObservableObject
         }
     }
 
-    private static List<PackageItemViewModel> SortPackages(List<PackageItemViewModel> list)
+    private List<PackageItemViewModel> SortPackages(List<PackageItemViewModel> list)
     {
-        // Packages with updates first, then alphabetical
-        return list
-            .OrderByDescending(p => p.HasUpdate && !p.IsExcluded && !p.IsPinned)
-            .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        return SortBy switch
+        {
+            "Version" => list.OrderByDescending(p => p.AvailableVersion ?? p.InstalledVersion, VersionComparer.Instance)
+                             .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+                             .ToList(),
+            "Source" => list.OrderBy(p => p.Source ?? "winget", StringComparer.OrdinalIgnoreCase)
+                            .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+                            .ToList(),
+            _ => list.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToList()
+        };
     }
 
     private void UpdateCounts()
@@ -296,6 +357,7 @@ public partial class AppsViewModel : ObservableObject
         UpdatesAvailableCount = _allPackages.Count(p => p.HasUpdate && !p.IsExcluded && !p.IsPinned);
         ProtectedCount = _allPackages.Count(p => p.IsPinned || p.IsExcluded);
         HasUpdates = UpdatesAvailableCount > 0;
+        UpdateEmptyStateVisibility();
     }
 
     private void UpdateLastScannedText(DateTimeOffset? timestamp)
@@ -303,6 +365,7 @@ public partial class AppsViewModel : ObservableObject
         if (!timestamp.HasValue)
         {
             LastScannedText = string.Empty;
+            UpdateEmptyStateVisibility();
             return;
         }
 
@@ -325,9 +388,26 @@ public partial class AppsViewModel : ObservableObject
         {
             LastScannedText = $"Checked {local:d MMM}";
         }
+
+        UpdateEmptyStateVisibility();
     }
 
     partial void OnSearchFilterChanged(string value)
+    {
+        ApplyFilter();
+    }
+
+    partial void OnSortByChanged(string value)
+    {
+        ApplyFilter();
+    }
+
+    partial void OnGroupByChanged(string value)
+    {
+        ApplyFilter();
+    }
+
+    partial void OnSelectedFilterChanged(string value)
     {
         ApplyFilter();
     }
@@ -338,7 +418,6 @@ public partial class AppsViewModel : ObservableObject
         if (SelectedFilter != filter)
         {
             SelectedFilter = filter;
-            ApplyFilter();
         }
     }
 
@@ -361,18 +440,71 @@ public partial class AppsViewModel : ObservableObject
         {
             filtered = filtered.Where(p =>
                 p.Name.Contains(SearchFilter, StringComparison.OrdinalIgnoreCase) ||
+                p.RawName.Contains(SearchFilter, StringComparison.OrdinalIgnoreCase) ||
                 p.Id.Contains(SearchFilter, StringComparison.OrdinalIgnoreCase) ||
                 (p.Source != null && p.Source.Contains(SearchFilter, StringComparison.OrdinalIgnoreCase)));
         }
 
-        FilteredPackages = new ObservableCollection<PackageItemViewModel>(filtered);
+        var sorted = SortPackages(filtered.ToList());
+
+        if (GroupBy == "Status")
+        {
+            // Reset headers first
+            foreach (var item in sorted)
+            {
+                item.ShowGroupHeader = false;
+                item.GroupHeaderTitle = string.Empty;
+                item.GroupHeaderCount = 0;
+            }
+
+            var updatesGroup = sorted.Where(p => p.HasUpdate && !p.IsExcluded && !p.IsPinned).ToList();
+            var upToDateGroup = sorted.Where(p => !p.HasUpdate && !p.IsExcluded && !p.IsPinned).ToList();
+            var protectedGroup = sorted.Where(p => p.IsPinned || p.IsExcluded).ToList();
+
+            var result = new List<PackageItemViewModel>();
+
+            void AddGroup(List<PackageItemViewModel> groupItems, string title)
+            {
+                if (groupItems.Count == 0) return;
+                groupItems[0].ShowGroupHeader = true;
+                groupItems[0].GroupHeaderTitle = title;
+                groupItems[0].GroupHeaderCount = groupItems.Count;
+                result.AddRange(groupItems);
+            }
+
+            AddGroup(updatesGroup, GroupUpdatesText);
+            AddGroup(upToDateGroup, GroupUpToDateText);
+            AddGroup(protectedGroup, GroupProtectedText);
+
+            FilteredPackages = new ObservableCollection<PackageItemViewModel>(result);
+        }
+        else
+        {
+            foreach (var item in sorted)
+            {
+                item.ShowGroupHeader = false;
+            }
+            FilteredPackages = new ObservableCollection<PackageItemViewModel>(sorted);
+        }
+
         UpdateSelectedCount();
+        UpdateEmptyStateVisibility();
+    }
+
+    private void UpdateEmptyStateVisibility()
+    {
+        ShowAllUpToDateEmptyState = SelectedFilter == "Updates" && UpdatesAvailableCount == 0 && string.IsNullOrWhiteSpace(SearchFilter);
+        ShowNoResultsEmptyState = FilteredPackages.Count == 0 && !ShowAllUpToDateEmptyState;
+        AllUpToDateTitle = _localizationService.GetString("AllUpToDate", TotalAppsCount);
+        var scannedText = string.IsNullOrEmpty(LastScannedText) ? "recently" : LastScannedText;
+        AllUpToDateSubtitle = _localizationService.GetString("AllUpToDateSubtitle", scannedText);
     }
 
     private void UpdateSelectedCount()
     {
         SelectedCount = FilteredPackages.Count(p => p.IsSelected);
         HasSelectedPackages = SelectedCount > 0;
+        SelectedCountText = _localizationService.GetString("SelectedCountBar", SelectedCount);
     }
 
     [RelayCommand]
@@ -457,12 +589,14 @@ public partial class AppsViewModel : ObservableObject
                     : "No packages were upgraded.";
                 IsInfoBarOpen = true;
 
-                // For successfully upgraded packages, clear HasUpdate in memory
-                var upgradedIds = results.Where(r => r.Success).Select(r => r.PackageId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                foreach (var p in _allPackages.Where(p => upgradedIds.Contains(p.Id)))
+                // Successfully upgraded rows move to their Done state with the new version.
+                foreach (var result in results.Where(r => r.Success))
                 {
-                    p.Item = p.Item with { AvailableVersion = null };
-                    p.IsSelected = false;
+                    var row = _allPackages.FirstOrDefault(p => string.Equals(p.Id, result.PackageId, StringComparison.OrdinalIgnoreCase));
+                    if (row == null) continue;
+
+                    row.MarkUpgraded(result.NewVersion);
+                    row.IsSelected = false;
                 }
 
                 _allPackages = SortPackages(_allPackages);
@@ -488,6 +622,59 @@ public partial class AppsViewModel : ObservableObject
                 IsUpgrading = false;
             });
         }
+    }
+
+    [RelayCommand]
+    public async Task RemoveOlderVersionsAsync(PackageItemViewModel? package)
+    {
+        if (package == null || package.OtherInstalledVersions.Count == 0 || IsUpgrading || IsScanning) return;
+
+        RunOnUIThread(() =>
+        {
+            IsUpgrading = true;
+            StatusMessage = $"Removing older versions of {package.Name}...";
+            IsInfoBarOpen = false;
+        });
+
+        string resultTitle;
+        string resultMessage;
+
+        try
+        {
+            var result = await _removeOlderUseCase.ExecuteAsync(package.Item);
+
+            if (result.AllSucceeded)
+            {
+                resultTitle = "Older versions removed";
+                resultMessage = $"{package.Name}: removed {string.Join(", ", result.Removed)}.";
+            }
+            else
+            {
+                var first = result.Failed[0];
+                resultTitle = "Couldn't remove every older version";
+                resultMessage = $"{package.Name} {first.Version}: {UpgradeFailureMessages.Describe(first.Error)} ({first.Error})";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to remove older versions of {PackageId}", package.Id);
+            resultTitle = "Remove older versions failed";
+            resultMessage = ex.Message;
+        }
+        finally
+        {
+            RunOnUIThread(() => IsUpgrading = false);
+        }
+
+        // Re-read what is actually installed now; the extra rows disappear on their own.
+        await ExecuteScanAsync(forceRefresh: true);
+
+        RunOnUIThread(() =>
+        {
+            InfoBarTitle = resultTitle;
+            InfoBarMessage = resultMessage;
+            IsInfoBarOpen = true;
+        });
     }
 
     [RelayCommand]
