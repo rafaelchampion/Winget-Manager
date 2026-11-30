@@ -78,6 +78,16 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void OnCopyQueueDiagnosticsClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && element.DataContext is UpgradeProgressItemViewModel item)
+        {
+            var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            dataPackage.SetText(item.BuildDiagnosticReport());
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
+        }
+    }
+
     private void OnTrayTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
     {
         // Don't toggle if user clicked an explicit button
