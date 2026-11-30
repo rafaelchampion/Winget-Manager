@@ -23,6 +23,9 @@
             <converters:FilterToCheckedConverter x:Key="FilterToCheckedConverter" />
             <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <converters:BoolToChevronConverter x:Key="BoolToChevronConverter" />
+            <converters:FilterToPillBackgroundConverter x:Key="FilterToPillBackgroundConverter" />
+            <converters:FilterToPillBorderConverter x:Key="FilterToPillBorderConverter" />
+            <converters:FilterToPillFontWeightConverter x:Key="FilterToPillFontWeightConverter" />
 
             <!-- Typography & Component styles -->
             <Style x:Key="BodySubtleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">

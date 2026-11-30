@@ -45,113 +45,204 @@
         </ResourceDictionary>
     </Page.Resources>
 
-    <Grid MaxWidth="1200" HorizontalAlignment="Stretch" Padding="28,20,28,16" RowDefinitions="Auto,Auto,Auto,Auto,*">
-        <!-- Header row -->
-        <Grid Grid.Row="0" Margin="0,0,0,14">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+    <Grid MaxWidth="1240" HorizontalAlignment="Stretch" Padding="28,20,28,16" RowDefinitions="Auto,Auto,Auto,Auto,*">
+        <!-- 1. Hero Health Surface -->
+        <Border Grid.Row="0"
+                Style="{StaticResource HeroCardBorderStyle}"
+                Padding="22,18,22,18"
+                Margin="0,0,0,16">
+            <Grid>
+                <!-- State A: Updates are Available -->
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      Visibility="{x:Bind ViewModel.ShowHeroUpdatesAvailable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Border Grid.Column="0"
+                            Width="46" Height="46"
+                            CornerRadius="12"
+                            Background="{ThemeResource SystemAccentColor}"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE896;" FontSize="20" Foreground="White"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
 
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Apps" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="SemiBold" />
-                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                    <TextBlock Text="{x:Bind ViewModel.TotalAppsCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} apps installed'}" 
-                               Style="{ThemeResource BodySubtleTextBlockStyle}" />
-                    <TextBlock Text="·" Style="{ThemeResource BodySubtleTextBlockStyle}" 
-                               Visibility="{x:Bind ViewModel.LastScannedText, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}" />
-                    <TextBlock Text="{x:Bind ViewModel.LastScannedText, Mode=OneWay}" 
-                               Style="{ThemeResource BodySubtleTextBlockStyle}" />
-                </StackPanel>
-            </StackPanel>
-
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <!-- Search Box -->
-                <TextBox Width="240" PlaceholderText="Search installed apps..."
-                         Text="{x:Bind ViewModel.SearchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                <!-- Refresh / Scan Button -->
-                <Button Command="{x:Bind ViewModel.ScanCommand}" ToolTipService.ToolTip="Check for updates">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" Width="14" Height="14" 
-                                      Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay}" />
-                        <FontIcon Glyph="&#xE72C;" FontSize="13" 
-                                  Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
-                        <TextBlock Text="{x:Bind ViewModel.CheckUpdatesButtonText, Mode=OneWay}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.UpdatesAvailableCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} updates ready to install'}"
+                                   Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   FontWeight="SemiBold" FontSize="18" />
+                        <TextBlock Text="Keep your apps secure and up to date with one click."
+                                   FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Margin="0,2,0,4" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{x:Bind ViewModel.TotalAppsCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}{0} apps installed'}"
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Text="·" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                       Visibility="{x:Bind ViewModel.LastScannedText, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}" />
+                            <TextBlock Text="{x:Bind ViewModel.LastScannedText, Mode=OneWay}"
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        </StackPanel>
                     </StackPanel>
-                </Button>
 
-                <!-- Primary Action: 1-Click Update All Button (remains in header when updates exist) -->
-                <Button Style="{ThemeResource AccentButtonStyle}" 
-                        Command="{x:Bind ViewModel.UpgradeAllUpdatesCommand}"
-                        Visibility="{x:Bind ViewModel.HasUpdates, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon Glyph="&#xE896;" FontSize="13" />
-                        <TextBlock Text="{x:Bind ViewModel.UpdatesAvailableCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}Update all ({0})'}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <Button Style="{ThemeResource AccentButtonStyle}"
+                                Height="38" Padding="18,0,18,0" CornerRadius="8"
+                                Command="{x:Bind ViewModel.UpgradeAllUpdatesCommand}"
+                                ToolTipService.ToolTip="Update all available packages now">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE896;" FontSize="14" />
+                                <TextBlock Text="{x:Bind ViewModel.UpdatesAvailableCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}Update all ({0})'}"
+                                           FontWeight="SemiBold" FontSize="13.5" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Height="38" Width="38" Padding="0" CornerRadius="8"
+                                Command="{x:Bind ViewModel.ScanCommand}"
+                                ToolTipService.ToolTip="Check for updates">
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                        </Button>
                     </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
+                </Grid>
 
-        <!-- Filter Chips & Sorting/Grouping Bar -->
+                <!-- State B: All Apps Up to Date -->
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      Visibility="{x:Bind ViewModel.ShowHeroUpToDate, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Border Grid.Column="0"
+                            Width="46" Height="46"
+                            CornerRadius="12"
+                            Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                            BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
+                            BorderThickness="1"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center">
+                        <FontIcon Glyph="&#xE73E;" FontSize="20" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.AllUpToDateTitle, Mode=OneWay}"
+                                   Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   FontWeight="SemiBold" FontSize="18" />
+                        <TextBlock Text="{x:Bind ViewModel.TotalAppsCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}All {0} installed packages have their latest versions installed.'}"
+                                   FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Margin="0,2,0,4" />
+                        <TextBlock Text="{x:Bind ViewModel.LastScannedText, Mode=OneWay}"
+                                   FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   Visibility="{x:Bind ViewModel.LastScannedText, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}" />
+                    </StackPanel>
+
+                    <Button Grid.Column="2"
+                            Height="38" Padding="16,0,16,0" CornerRadius="8"
+                            Command="{x:Bind ViewModel.ScanCommand}"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                            <TextBlock Text="{x:Bind ViewModel.CheckUpdatesButtonText, Mode=OneWay}" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- State C: Currently Scanning -->
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      Visibility="{x:Bind ViewModel.ShowHeroScanning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Border Grid.Column="0"
+                            Width="46" Height="46"
+                            CornerRadius="12"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center">
+                        <ProgressRing IsActive="True" Width="22" Height="22"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Checking for software updates..."
+                                   Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   FontWeight="SemiBold" FontSize="18" />
+                        <TextBlock Text="Connecting to Windows Package Manager sources..."
+                                   FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- 2. Segmented Filter Pills, Search & Sort/Group Toolbar -->
         <Grid Grid.Row="1" Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- Filter chips: Updates first with badge, then All, then Protected -->
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <!-- Updates Filter Chip (Default) -->
-                <ToggleButton Click="OnFilterUpdatesClicked"
-                              IsChecked="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToCheckedConverter}, ConverterParameter='Updates'}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="{x:Bind ViewModel.FilterUpdatesText, Mode=OneWay}" />
-                        <Border Background="{ThemeResource SystemAccentColor}" CornerRadius="10" Padding="6,1,6,1" 
-                                Visibility="{x:Bind ViewModel.HasUpdates, Mode=OneWay}">
-                            <TextBlock Text="{x:Bind ViewModel.UpdatesAvailableCount, Mode=OneWay}" 
-                                       FontSize="11" Foreground="White" FontWeight="SemiBold" />
-                        </Border>
-                    </StackPanel>
-                </ToggleButton>
+            <!-- Segmented Filter Pills -->
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        Padding="3">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
+                        <Button Click="OnFilterUpdatesClicked"
+                                Padding="14,6,14,6" CornerRadius="15"
+                                Background="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBackgroundConverter}, ConverterParameter='Updates'}"
+                                BorderBrush="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBorderConverter}, ConverterParameter='Updates'}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{x:Bind ViewModel.FilterUpdatesText, Mode=OneWay}" FontSize="12.5"
+                                           FontWeight="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillFontWeightConverter}, ConverterParameter='Updates'}" />
+                                <Border Background="{ThemeResource SystemAccentColor}" CornerRadius="8" Padding="6,1,6,1"
+                                        Visibility="{x:Bind ViewModel.HasUpdates, Mode=OneWay}">
+                                    <TextBlock Text="{x:Bind ViewModel.UpdatesAvailableCount, Mode=OneWay}"
+                                               FontSize="11" Foreground="White" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                        </Button>
 
-                <!-- All Filter Chip -->
-                <ToggleButton Click="OnFilterAllClicked"
-                              IsChecked="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToCheckedConverter}, ConverterParameter='All'}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="{x:Bind ViewModel.FilterAllText, Mode=OneWay}" />
-                        <TextBlock Text="{x:Bind ViewModel.TotalAppsCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}({0})'}" 
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </ToggleButton>
+                        <Button Click="OnFilterAllClicked"
+                                Padding="14,6,14,6" CornerRadius="15"
+                                Background="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBackgroundConverter}, ConverterParameter='All'}"
+                                BorderBrush="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBorderConverter}, ConverterParameter='All'}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{x:Bind ViewModel.FilterAllText, Mode=OneWay}" FontSize="12.5"
+                                           FontWeight="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillFontWeightConverter}, ConverterParameter='All'}" />
+                                <TextBlock Text="{x:Bind ViewModel.TotalAppsCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}({0})'}"
+                                           FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Button>
 
-                <!-- Protected Filter Chip -->
-                <ToggleButton Click="OnFilterProtectedClicked"
-                              IsChecked="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToCheckedConverter}, ConverterParameter='Protected'}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <TextBlock Text="{x:Bind ViewModel.FilterProtectedText, Mode=OneWay}" />
-                        <TextBlock Text="{x:Bind ViewModel.ProtectedCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}({0})'}" 
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Button Click="OnFilterProtectedClicked"
+                                Padding="14,6,14,6" CornerRadius="15"
+                                Background="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBackgroundConverter}, ConverterParameter='Protected'}"
+                                BorderBrush="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillBorderConverter}, ConverterParameter='Protected'}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{x:Bind ViewModel.FilterProtectedText, Mode=OneWay}" FontSize="12.5"
+                                           FontWeight="{x:Bind ViewModel.SelectedFilter, Mode=OneWay, Converter={StaticResource FilterToPillFontWeightConverter}, ConverterParameter='Protected'}" />
+                                <TextBlock Text="{x:Bind ViewModel.ProtectedCount, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}({0})'}"
+                                           FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                </ToggleButton>
+                </Border>
             </StackPanel>
 
-            <!-- Sort and Group controls -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <!-- Sort Dropdown -->
+            <!-- Search, Sort & Group Controls -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBox Width="240" Height="34" CornerRadius="8"
+                         PlaceholderText="Search installed apps..."
+                         Text="{x:Bind ViewModel.SearchFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <FontIcon Glyph="&#xE8CB;" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <ComboBox SelectedValue="{x:Bind ViewModel.SortBy, Mode=TwoWay}" SelectedValuePath="Tag" MinWidth="110">
+                    <ComboBox SelectedValue="{x:Bind ViewModel.SortBy, Mode=TwoWay}" SelectedValuePath="Tag" MinWidth="105">
                         <ComboBoxItem Content="{x:Bind ViewModel.SortByNameText, Mode=OneWay}" Tag="Name" />
                         <ComboBoxItem Content="{x:Bind ViewModel.SortByVersionText, Mode=OneWay}" Tag="Version" />
                         <ComboBoxItem Content="{x:Bind ViewModel.SortBySourceText, Mode=OneWay}" Tag="Source" />
                     </ComboBox>
                 </StackPanel>
 
-                <!-- Group Dropdown -->
                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <FontIcon Glyph="&#xE8D2;" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <ComboBox SelectedValue="{x:Bind ViewModel.GroupBy, Mode=TwoWay}" SelectedValuePath="Tag" MinWidth="110">
+                    <ComboBox SelectedValue="{x:Bind ViewModel.GroupBy, Mode=TwoWay}" SelectedValuePath="Tag" MinWidth="105">
                         <ComboBoxItem Content="{x:Bind ViewModel.GroupNoneText, Mode=OneWay}" Tag="None" />
                         <ComboBoxItem Content="{x:Bind ViewModel.GroupStatusText, Mode=OneWay}" Tag="Status" />
                     </ComboBox>
@@ -159,7 +250,7 @@
             </StackPanel>
         </Grid>
 
-        <!-- Dedicated Floating / Anchored Selection Bar (Visible ONLY when items are selected) -->
+        <!-- 3. Dedicated Floating Selection Bar (Visible ONLY when items are selected) -->
         <Border Grid.Row="2" Margin="0,0,0,12" Padding="16,8,16,8" CornerRadius="8"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
@@ -188,57 +279,57 @@
             </Grid>
         </Border>
 
-        <!-- Feedback InfoBar -->
+        <!-- 4. Feedback InfoBar -->
         <InfoBar Grid.Row="3"
                  IsOpen="{x:Bind ViewModel.IsInfoBarOpen, Mode=TwoWay}"
                  Title="{x:Bind ViewModel.InfoBarTitle, Mode=OneWay}"
                  Message="{x:Bind ViewModel.InfoBarMessage, Mode=OneWay}"
-                 Margin="0,0,0,10" />
+                 Margin="0,0,0,12" />
 
-        <!-- Main Content Area: Empty States and Package List -->
+        <!-- 5. Main Content Area: Empty States and Package List -->
         <Grid Grid.Row="4">
-            <!-- Celebratory Empty State: when in Updates tab and no updates are pending -->
+            <!-- Celebratory Empty State -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14"
                         Visibility="{x:Bind ViewModel.ShowAllUpToDateEmptyState, Mode=OneWay}">
-                <Border Width="72" Height="72" CornerRadius="36" 
+                <Border Width="72" Height="72" CornerRadius="36"
                         Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
                         HorizontalAlignment="Center">
-                    <FontIcon Glyph="&#xE73E;" FontSize="36" 
+                    <FontIcon Glyph="&#xE73E;" FontSize="36"
                               Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Spacing="4">
-                    <TextBlock Text="{x:Bind ViewModel.AllUpToDateTitle, Mode=OneWay}" 
-                               Style="{ThemeResource SubtitleTextBlockStyle}" 
+                    <TextBlock Text="{x:Bind ViewModel.AllUpToDateTitle, Mode=OneWay}"
+                               Style="{ThemeResource SubtitleTextBlockStyle}"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.AllUpToDateSubtitle, Mode=OneWay}" 
-                               Style="{ThemeResource CaptionTextBlockStyle}" 
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" 
+                    <TextBlock Text="{x:Bind ViewModel.AllUpToDateSubtitle, Mode=OneWay}"
+                               Style="{ThemeResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                HorizontalAlignment="Center" />
                 </StackPanel>
                 <Button Command="{x:Bind ViewModel.ScanCommand}" HorizontalAlignment="Center" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" Width="14" Height="14" 
+                        <ProgressRing IsActive="{x:Bind ViewModel.IsScanning, Mode=OneWay}" Width="14" Height="14"
                                       Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay}" />
-                        <FontIcon Glyph="&#xE72C;" FontSize="13" 
+                        <FontIcon Glyph="&#xE72C;" FontSize="13"
                                   Visibility="{x:Bind ViewModel.IsScanning, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
                         <TextBlock Text="{x:Bind ViewModel.CheckUpdatesButtonText, Mode=OneWay}" />
                     </StackPanel>
                 </Button>
             </StackPanel>
 
-            <!-- Search / Filter Empty State: when search query or filter has 0 results -->
+            <!-- Search / Filter Empty State -->
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
                         Visibility="{x:Bind ViewModel.ShowNoResultsEmptyState, Mode=OneWay}">
                 <FontIcon Glyph="&#xE74C;" FontSize="40" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.NoAppsFoundTitle, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Bind ViewModel.NoAppsFoundSubtitle, Mode=OneWay}" 
-                           Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" 
+                <TextBlock Text="{x:Bind ViewModel.NoAppsFoundSubtitle, Mode=OneWay}"
+                           Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            HorizontalAlignment="Center" />
             </StackPanel>
 
-            <!-- Main ListView with In-List Section Headers and Cards -->
+            <!-- Main ListView with In-List Section Headers and Fluent 2 Cards -->
             <ListView ItemsSource="{x:Bind ViewModel.FilteredPackages, Mode=OneWay}"
                       SelectionMode="None"
                       TabNavigation="Local"
@@ -250,14 +341,14 @@
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="vm:PackageItemViewModel">
                         <StackPanel>
-                            <!-- Group Header (only visible when ShowGroupHeader is true and list is grouped) -->
+                            <!-- Group Header -->
                             <Grid Margin="2,14,2,6" Visibility="{x:Bind ShowGroupHeader, Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind GroupHeaderTitle, Mode=OneWay}" 
-                                               FontWeight="SemiBold" FontSize="13" 
+                                    <TextBlock Text="{x:Bind GroupHeaderTitle, Mode=OneWay}"
+                                               FontWeight="SemiBold" FontSize="13"
                                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                     <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="6,1,6,1">
-                                        <TextBlock Text="{x:Bind GroupHeaderCount, Mode=OneWay}" 
+                                        <TextBlock Text="{x:Bind GroupHeaderCount, Mode=OneWay}"
                                                    FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontWeight="SemiBold" />
                                     </Border>
                                 </StackPanel>
@@ -267,31 +358,32 @@
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="10"
                                     Margin="0,2,0,2"
-                                    Padding="10,6,10,6">
+                                    Padding="12,8,12,8">
                                 <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,Auto,*,Auto,184,Auto,Auto">
 
                                     <!-- Selection CheckBox -->
                                     <CheckBox Grid.Column="0" IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
                                               AutomationProperties.Name="{x:Bind Name, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}Select {0}'}"
-                                              MinWidth="0" Width="32" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                              MinWidth="0" Width="32" Margin="0,0,8,0" VerticalAlignment="Center" />
 
-                                    <!-- Icon: real app icon when resolved, tinted initials tile otherwise -->
-                                    <Grid Grid.Column="1" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
-                                        <Grid Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                            <Border CornerRadius="6" Opacity="0.2" Background="{ThemeResource AccentFillColorDefaultBrush}" />
+                                    <!-- Icon: real app icon when resolved, colored Fluent monogram squircle otherwise -->
+                                    <Grid Grid.Column="1" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <Border CornerRadius="8"
+                                                Background="{x:Bind Name, Converter={StaticResource NameToAvatarBrushConverter}}"
+                                                Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
                                             <TextBlock Text="{x:Bind Initials, Mode=OneWay}" FontWeight="SemiBold" FontSize="12"
-                                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                       Foreground="White"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                                        AutomationProperties.AccessibilityView="Raw" />
-                                        </Grid>
+                                        </Border>
                                         <Image Source="{x:Bind IconSource, Mode=OneWay}" Width="28" Height="28"
                                                Visibility="{x:Bind HasIcon, Mode=OneWay}"
                                                AutomationProperties.AccessibilityView="Raw" />
                                     </Grid>
 
-                                    <!-- Name + secondary line (package id, or plain-language failure) -->
+                                    <!-- Name + secondary line -->
                                     <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="120" Margin="0,0,12,0">
                                         <TextBlock Text="{x:Bind Name, Mode=OneWay}" FontWeight="SemiBold" FontSize="14"
                                                    TextTrimming="CharacterEllipsis"
@@ -305,7 +397,7 @@
                                                    Visibility="{x:Bind IsFailed, Mode=OneWay}" />
                                     </StackPanel>
 
-                                    <!-- Badges: source chip (non-default only), Major update, Preview, Pinned, Excluded -->
+                                    <!-- Badges -->
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <Border Style="{StaticResource BadgeBorderStyle}" Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                                 Visibility="{x:Bind ShowSourceChip, Mode=OneWay}">
@@ -350,7 +442,7 @@
                                         </Border>
                                     </StackPanel>
 
-                                    <!-- Versions: old -> new (new in an accent chip), full strings in the tooltip -->
+                                    <!-- Versions -->
                                     <Grid Grid.Column="4" Background="Transparent" VerticalAlignment="Center" Margin="0,0,12,0"
                                           ToolTipService.ToolTip="{x:Bind VersionTooltip, Mode=OneWay}">
                                         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
@@ -370,7 +462,6 @@
 
                                     <!-- Row state: Idle (Update) / Queued / Active / Done / Failed -->
                                     <Grid Grid.Column="5" MinWidth="150" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,8,0">
-                                        <!-- Idle -->
                                         <Button Style="{ThemeResource AccentButtonStyle}" Padding="12,4,12,4" HorizontalAlignment="Right"
                                                 Click="OnUpgradeItemClicked"
                                                 AutomationProperties.Name="{x:Bind Name, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='{}Update {0}'}"
@@ -381,14 +472,12 @@
                                             </StackPanel>
                                         </Button>
 
-                                        <!-- Queued -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                     Visibility="{x:Bind IsQueued, Mode=OneWay}">
                                             <FontIcon Glyph="&#xE916;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock Text="Waiting…" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
 
-                                        <!-- Downloading / Installing -->
                                         <StackPanel Width="150" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="3"
                                                     Visibility="{x:Bind IsActive, Mode=OneWay}">
                                             <ProgressBar Value="{x:Bind UpgradePercentage, Mode=OneWay}"
@@ -398,14 +487,12 @@
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
 
-                                        <!-- Done -->
                                         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                     Visibility="{x:Bind IsDone, Mode=OneWay}">
                                             <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                                             <TextBlock Text="{x:Bind DoneText, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                         </StackPanel>
 
-                                        <!-- Failed: Retry + Details (opens the collapsed diagnostics drawer) -->
                                         <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center"
                                                     Visibility="{x:Bind IsFailed, Mode=OneWay}">
                                             <Button Padding="12,4,12,4" Click="OnUpgradeItemClicked"
@@ -454,7 +541,7 @@
                                         </DropDownButton.Flyout>
                                     </DropDownButton>
 
-                                    <!-- Collapsed diagnostics drawer (Failed + Details) -->
+                                    <!-- Collapsed diagnostics drawer -->
                                     <Border Grid.Row="1" Grid.ColumnSpan="7" Margin="44,6,0,2" Padding="10,8,10,8" CornerRadius="6"
                                             Background="{ThemeResource LayerFillColorAltBrush}"
                                             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"

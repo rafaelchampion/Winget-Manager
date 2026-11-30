@@ -60,6 +60,9 @@ public partial class AppsViewModel : ObservableObject
     private string _selectedCountText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private bool _isScanning;
 
     [ObservableProperty]
@@ -72,9 +75,15 @@ public partial class AppsViewModel : ObservableObject
     private string _lastScannedText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private int _totalAppsCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private int _updatesAvailableCount;
 
     [ObservableProperty]
@@ -87,7 +96,16 @@ public partial class AppsViewModel : ObservableObject
     private bool _hasSelectedPackages;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowHeroScanning))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpdatesAvailable))]
+    [NotifyPropertyChangedFor(nameof(ShowHeroUpToDate))]
     private bool _hasUpdates;
+
+    public bool ShowHeroScanning => IsScanning;
+    public bool ShowHeroUpdatesAvailable => !IsScanning && HasUpdates && UpdatesAvailableCount > 0;
+    public bool ShowHeroUpToDate => !IsScanning && (!HasUpdates || UpdatesAvailableCount == 0);
+
+
 
     [ObservableProperty]
     private string _infoBarTitle = string.Empty;
