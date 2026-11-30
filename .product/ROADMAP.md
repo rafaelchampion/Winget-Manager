@@ -3,20 +3,9 @@
 _Shippable target: Winget-Manager v1.0 certified and published on Microsoft Store (and available via GitHub Releases), enabling Windows 10/11 users to scan, 1-click update, discover/install packages, and manage pins/exclusions with zero terminal friction._
 _WIP limit: 1 phase in progress._
 
-## Phase 1: Core Update Engine & IPC Hardening
-- **Outcome (shippable increment):** Resilient, crash-proof "Scan -> Queue -> Update All" workflow with secure IPC elevation and diagnostic drawer.
-- **Scope:**
-  - Robust winget CLI/COM execution: pass required agreements (`--accept-source-agreements --accept-package-agreements`), timeout handling, and unhandled exit codes.
-  - Secure Named Pipe IPC between main UI and `WingetManager.Elevated.exe` (ACL verification, parameter validation to prevent command injection).
-  - Diagnostic drawer in UI: collapsible drawer for raw technical logs without cluttering the clean UI.
-  - Solution cleanup: remove redundant `WingetManager.slnx` or align build targets.
-- **Validation gate:** Successful batch upgrade of 5+ diverse packages (MSI, Inno, EXE, portable) without UI hangs, crashes, or unhandled exceptions.
-- **Security gate:**
-  - STRIDE review on Named Pipe IPC (privilege escalation check).
-  - CLI argument sanitization check on package IDs.
-  - Pass/Fail record documented in issue.
-- **Stop or pivot criterion:** If COM API proves too unstable across heterogeneous Windows 11 builds, fall back 100% to CLI repository with robust streaming output parser.
-- **Issues:** #1 (Winget Resilience - CLOSED), #4 (Consumer Velvet UI/UX Overhaul & Fluent 2 Polish), #2 (Named Pipe IPC Security), #3 (Diagnostic Drawer UI)
+## Phase 1: Core Update Engine, Consumer Velvet UX, IPC Hardening & Diagnostics (v1.0.0 — SHIPPED)
+- **Outcome (shippable increment):** Resilient, crash-proof "Scan -> Queue -> Update All" workflow with Consumer Velvet UI, secure Named Pipe IPC elevation, diagnostic drawer, and portable GitHub Release `v1.0.0`.
+- **Issues:** #1 (Winget Resilience - CLOSED), #4 (Consumer Velvet UI/UX Overhaul - CLOSED), #5 (Duplicate Detection & Cleanup - CLOSED), #2 (Named Pipe IPC Security - CLOSED), #3 (Diagnostic Drawer UI - CLOSED), #6 (v1.0.0 Standardization & Release - IN PROGRESS)
 - **Depends on:** Phase 0 (Baseline architecture - complete)
 - **Appetite:** 1-2 weeks
 

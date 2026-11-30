@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <Authors>Rafael Comunhão Ferreira</Authors>
+    <Product>Winget-Manager</Product>
+    <Description>Native Windows 11 software update and maintenance hub powered by WinUI 3, .NET 10, and Clean Architecture.</Description>
+    <RepositoryUrl>https://github.com/rafaelchampion/Winget-Manager</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>
