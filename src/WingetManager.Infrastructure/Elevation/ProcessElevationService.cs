@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO.Pipes;
 using System.Security.Principal;
 using Microsoft.Extensions.Logging;
 using WingetManager.Domain.Entities;
@@ -26,37 +27,36 @@ public sealed class ProcessElevationService(ILogger<ProcessElevationService> log
     }
 
     public async Task<PackageUpgradeResult> RunElevatedUpgradeAsync(
-        string packageId, 
-        IProgress<UpgradeProgress>? progress = null, 
+        string packageId,
+        IProgress<UpgradeProgress>? progress = null,
         CancellationToken ct = default)
     {
-        logger.LogInformation("Spawning elevated process for package upgrade {PackageId}...", packageId);
-        progress?.Report(new UpgradeProgress(packageId, UpgradeState.Installing, 50, "Awaiting administrative permission (UAC)..."));
-
-        var appDir = AppContext.BaseDirectory;
-        var helperExe = Path.Combine(appDir, "WingetManager.Elevated.exe");
-
-        string fileName;
-        string arguments;
-
-        if (File.Exists(helperExe))
+        if (!ElevatedIpcProtocol.TryValidatePackageId(packageId, out var cleanPackageId))
         {
-            fileName = helperExe;
-            arguments = $"upgrade \"{packageId}\"";
+            logger.LogWarning("Rejected invalid package ID for elevated upgrade: {PackageId}", packageId);
+            return new PackageUpgradeResult(packageId, false, "Invalid package identifier.");
         }
-        else
+
+        logger.LogInformation("Spawning elevated helper via secure Named Pipe IPC for package {PackageId}...", cleanPackageId);
+        progress?.Report(new UpgradeProgress(cleanPackageId, UpgradeState.Installing, 50, "Awaiting administrative permission (UAC)..."));
+
+        var helperExe = Path.Combine(AppContext.BaseDirectory, "WingetManager.Elevated.exe");
+        if (!File.Exists(helperExe))
         {
-            // Fallback: spawn winget directly elevated
-            fileName = "winget";
-            arguments = $"upgrade --id \"{packageId}\" --exact --accept-source-agreements --accept-package-agreements";
+            logger.LogError("WingetManager.Elevated.exe not found at {HelperPath}", helperExe);
+            return new PackageUpgradeResult(cleanPackageId, false, "Elevated helper executable was not found.");
         }
+
+        string pipeName = ElevatedIpcProtocol.GeneratePipeName();
+        string token = ElevatedIpcProtocol.GenerateToken();
 
         var psi = new ProcessStartInfo
         {
-            FileName = fileName,
-            Arguments = arguments,
+            FileName = helperExe,
+            Arguments = $"--pipe {pipeName} --token {token}",
             UseShellExecute = true,
-            Verb = "runas" // Triggers Windows UAC prompt
+            WindowStyle = ProcessWindowStyle.Hidden,
+            Verb = "runas"
         };
 
         try
@@ -64,27 +64,50 @@ public sealed class ProcessElevationService(ILogger<ProcessElevationService> log
             using var process = Process.Start(psi);
             if (process == null)
             {
-                logger.LogError("Failed to start elevated helper for package {PackageId}", packageId);
-                return new PackageUpgradeResult(packageId, false, "Failed to start elevated process.");
+                logger.LogError("Failed to start elevated helper for package {PackageId}", cleanPackageId);
+                return new PackageUpgradeResult(cleanPackageId, false, "Failed to start elevated process.");
             }
 
-            progress?.Report(new UpgradeProgress(packageId, UpgradeState.Installing, 75, "Installing with elevated permissions..."));
-            await process.WaitForExitAsync(ct);
+            progress?.Report(new UpgradeProgress(cleanPackageId, UpgradeState.Installing, 70, "Installing with elevated permissions..."));
 
-            bool success = process.ExitCode == 0;
-            logger.LogInformation("Elevated upgrade for {PackageId} exited with code {ExitCode}", packageId, process.ExitCode);
+            await using var client = new NamedPipeClientStream(
+                ".",
+                pipeName,
+                PipeDirection.InOut,
+                PipeOptions.Asynchronous);
 
-            return new PackageUpgradeResult(packageId, success, success ? null : $"Elevated process exited with code {process.ExitCode}");
+            using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            connectCts.CancelAfter(ElevatedIpcProtocol.ConnectTimeout);
+            await client.ConnectAsync(connectCts.Token).ConfigureAwait(false);
+
+            var request = new ElevatedIpcRequest("upgrade", cleanPackageId, token);
+            await ElevatedIpcProtocol.WriteMessageAsync(client, request, ct).ConfigureAwait(false);
+
+            var response = await ElevatedIpcProtocol.ReadMessageAsync<ElevatedIpcResponse>(client, ct).ConfigureAwait(false);
+            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+
+            if (response == null)
+            {
+                return new PackageUpgradeResult(cleanPackageId, false, "No response received from elevated helper.");
+            }
+
+            logger.LogInformation("Elevated upgrade for {PackageId} finished: Success={Success}, ExitCode={ExitCode}",
+                cleanPackageId, response.Success, response.ExitCode);
+
+            return new PackageUpgradeResult(
+                cleanPackageId,
+                response.Success,
+                response.Success ? null : (response.Message ?? $"Elevated process exited with code {response.ExitCode}"));
         }
-        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED (User cancelled UAC)
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            logger.LogWarning("User rejected UAC prompt for package {PackageId}", packageId);
-            return new PackageUpgradeResult(packageId, false, "Elevation request was cancelled by user.");
+            logger.LogWarning("User rejected UAC prompt for package {PackageId}", cleanPackageId);
+            return new PackageUpgradeResult(cleanPackageId, false, "Elevation request was cancelled by user.");
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to run elevated upgrade for {PackageId}", packageId);
-            return new PackageUpgradeResult(packageId, false, ex.Message);
+            logger.LogError(ex, "Failed to run elevated upgrade for {PackageId}", cleanPackageId);
+            return new PackageUpgradeResult(cleanPackageId, false, ex.Message);
         }
     }
 }
